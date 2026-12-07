@@ -28,8 +28,6 @@ Index: code-server/lib/vscode/src/vs/server/node/serverEnvironmentService.ts
 
  	/* ----- server setup ----- */
 
-@@ -128,6 +129,7 @@ export const serverOptions: OptionDescri
-
 @@ -127,6 +128,7 @@ export const serverOptions: OptionDescri
  export interface ServerParsedArgs {
  	/* ----- code-server ----- */
