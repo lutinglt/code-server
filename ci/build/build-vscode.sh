@@ -83,9 +83,9 @@ main() {
     "enableTelemetry": true,
     "quality": "stable",
     "codeServerVersion": "$VERSION",
-    "nameShort": "code-server",
-    "nameLong": "code-server",
-    "applicationName": "code-server",
+    "nameShort": "Code",
+    "nameLong": "Visual Studio Code",
+    "applicationName": "code",
     "dataFolderName": ".code-server",
     "win32MutexName": "codeserver",
     "licenseUrl": "https://github.com/coder/code-server/blob/main/LICENSE",
@@ -149,11 +149,11 @@ EOF
   # Set vars and fix paths.
   case $OS in
     windows)
-      fix-bin-script remote-cli/code-server.cmd
+      fix-bin-script remote-cli/code.cmd
       fix-bin-script helpers/browser.cmd
       ;;
     *)
-      fix-bin-script remote-cli/code-server
+      fix-bin-script remote-cli/code
       fix-bin-script helpers/browser.sh
       ;;
   esac
