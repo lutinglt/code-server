@@ -105,6 +105,10 @@ echo ""
 echo "=== Appending help dialog restore patch ==="
 ./generate-restore-help-dialog.sh
 
+echo ""
+echo "=== Appending About remote connection HTTPS patch ==="
+./generate-about-remote-https.sh
+
 echo "=== Moving ${PATCH_NAME}.diff to the end of patches/series ==="
 awk -v entry="${PATCH_NAME}.diff" '$0 != entry' patches/series > patches/series.tmp
 mv patches/series.tmp patches/series

@@ -10,7 +10,7 @@ Index: code-server/lib/vscode/src/vs/server/node/webClientServer.ts
 ===================================================================
 --- code-server.orig/lib/vscode/src/vs/server/node/webClientServer.ts
 +++ code-server/lib/vscode/src/vs/server/node/webClientServer.ts
-@@ -475,6 +475,10 @@ export class WebClientServer {
+@@ -476,6 +476,10 @@ export class WebClientServer {
  			workspaceUri: resolveWorkspaceURI(this._environmentService.args['default-workspace']),
  			productConfiguration,
  			callbackRoute: callbackRoute,
@@ -39,3 +39,28 @@ Index: code-server/lib/vscode/src/vs/workbench/browser/parts/dialogs/dialog.ts
  			productService.version || 'Unknown',
  			productService.commit || 'Unknown',
  			productService.date ? `${productService.date}${useAgo ? ' (' + fromNow(new Date(productService.date), true) + ')' : ''}` : 'Unknown',
+
+Index: code-server/lib/vscode/src/vs/workbench/common/dialogs.ts
+===================================================================
+--- code-server.orig/lib/vscode/src/vs/workbench/common/dialogs.ts
++++ code-server/lib/vscode/src/vs/workbench/common/dialogs.ts
+@@ -6,7 +6,7 @@
+ import { DeferredPromise, raceTimeout } from '../../base/common/async.js';
+ import { Event, Emitter } from '../../base/common/event.js';
+ import { Disposable } from '../../base/common/lifecycle.js';
+-import { OperatingSystem } from '../../base/common/platform.js';
++import { OperatingSystem, isWeb } from '../../base/common/platform.js';
+ import { localize } from '../../nls.js';
+ import { IDialogArgs, IDialogHandler, IDialogResult } from '../../platform/dialogs/common/dialogs.js';
+ import { getRemoteName } from '../../platform/remote/common/remoteHosts.js';
+@@ -26,7 +26,9 @@ export async function showAboutDialog(handler: IDialogHandler, about: { title: s
+ 		['attached-container', localize('aboutRemoteConnectionAttachedContainer', "Attached Container")],
+ 		['tunnel', localize('aboutRemoteConnectionTunnel', "Tunnel")],
+ 		['codespaces', localize('aboutRemoteConnectionCodespaces', "Codespaces")],
+-	]).get(remoteName ?? '') ?? localize('aboutRemoteConnectionOther', "Other");
++	]).get(remoteName ?? '') ?? (isWeb
++		? localize('aboutRemoteConnectionHTTPS', "HTTPS")
++		: localize('aboutRemoteConnectionOther', "Other"));
+ 
+ 	const env = connection.isConnected ? await raceTimeout(remoteAgentService.getEnvironment(), 500) : undefined;
+ 	const os = env && new Map([
