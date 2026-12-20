@@ -59,7 +59,7 @@ Index: code-server/lib/vscode/src/vs/workbench/common/dialogs.ts
  		['codespaces', localize('aboutRemoteConnectionCodespaces', "Codespaces")],
 -	]).get(remoteName ?? '') ?? localize('aboutRemoteConnectionOther', "Other");
 +	]).get(remoteName ?? '') ?? (isWeb
-+		? localize('aboutRemoteConnectionHTTPS', "HTTPS")
++		? localize('aboutRemoteConnectionWeb', "Web")
 +		: localize('aboutRemoteConnectionOther', "Other"));
  
  	const env = connection.isConnected ? await raceTimeout(remoteAgentService.getEnvironment(), 500) : undefined;

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Generate and append the About dialog remote connection HTTPS section to
+# Generate and append the About dialog remote connection Web section to
 # patches/my-app-change.diff
 #
 # code-server serves the web client with a direct <host>:<port> remote
 # authority, which does not match any known remote name in the About dialog
 # and therefore falls back to "Other". This injects an isWeb branch in
 # src/vs/workbench/common/dialogs.ts so web builds show "Remote connection:
-# HTTPS" while desktop/unknown remote agents keep "Other".
+# Web" while desktop/unknown remote agents keep "Other".
 #
-# Usage: ./generate-about-remote-https.sh
+# Usage: ./generate-about-remote-web.sh
 
 set -euo pipefail
 
@@ -53,7 +53,7 @@ if ! git -C lib/vscode commit -m "upstream-patches" --allow-empty >/dev/null 2>&
   echo "WARNING: Could not create temporary commit; continuing"
 fi
 
-echo "=== Injecting HTTPS remote connection label ==="
+echo "=== Injecting Web remote connection label ==="
 python3 - "$TARGET" <<'PY'
 import sys
 
@@ -67,7 +67,7 @@ new_import = "import { OperatingSystem, isWeb } from '../../base/common/platform
 old_fallback = "\t]).get(remoteName ?? '') ?? localize('aboutRemoteConnectionOther', \"Other\");\n"
 new_fallback = (
     "\t]).get(remoteName ?? '') ?? (isWeb\n"
-    "\t\t? localize('aboutRemoteConnectionHTTPS', \"HTTPS\")\n"
+    "\t\t? localize('aboutRemoteConnectionWeb', \"Web\")\n"
     "\t\t: localize('aboutRemoteConnectionOther', \"Other\"));\n"
 )
 
@@ -83,7 +83,7 @@ print("Injected successfully")
 PY
 
 echo "=== Generating diff against upstream state ==="
-( cd lib/vscode && git diff HEAD -- src/vs/workbench/common/dialogs.ts ) > /tmp/about-remote-https-raw.diff
+( cd lib/vscode && git diff HEAD -- src/vs/workbench/common/dialogs.ts ) > /tmp/about-remote-web-raw.diff
 
 echo "=== Cleaning up (reverting temp commit) ==="
 if [ "$(git -C lib/vscode rev-parse HEAD)" != "$BASE_COMMIT" ]; then
@@ -97,9 +97,9 @@ git -C lib/vscode checkout -- . 2>/dev/null || true
 git -C lib/vscode clean -fdx 2>/dev/null || true
 git -C lib/vscode reset --hard "$BASE_COMMIT" >/dev/null 2>&1 || true
 
-if [ ! -s /tmp/about-remote-https-raw.diff ]; then
+if [ ! -s /tmp/about-remote-web-raw.diff ]; then
   echo "ERROR: Generated diff is empty"
-  rm -f /tmp/about-remote-https-raw.diff
+  rm -f /tmp/about-remote-web-raw.diff
   exit 1
 fi
 
@@ -118,10 +118,10 @@ fi
   echo "==================================================================="
   echo "--- code-server.orig/${TARGET}"
   echo "+++ code-server/${TARGET}"
-  tail -n +5 /tmp/about-remote-https-raw.diff
+  tail -n +5 /tmp/about-remote-web-raw.diff
 } >> "$PATCH_FILE"
 
-rm -f /tmp/about-remote-https-raw.diff
+rm -f /tmp/about-remote-web-raw.diff
 
 echo ""
-echo "=== Done: remote connection HTTPS section appended to $PATCH_FILE ==="
+echo "=== Done: remote connection Web section appended to $PATCH_FILE ==="
